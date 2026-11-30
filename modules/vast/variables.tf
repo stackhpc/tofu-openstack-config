@@ -112,11 +112,12 @@ variable "vast_sharetypes" {
 
   validation {
     condition = alltrue([ for k, v in var.vast_sharetypes :
-    !contains(keys(v.extra_specs), "vast_vippool_name") ||
-    can(vastdata_vip_pool.vippools[v.extra_specs.vast_vippool_name].name)
+      !contains(keys(v.extra_specs), "vast_vippool_name") ||
+      contains(keys(var.vippools), v.extra_specs.vast_vippool_name)
     ])
-    error_message = "vast_vippool_name given does not exsit"
+    error_message = "Every vast_vippool_name in vast_sharetypes must match the key of a VIP pool in vippools."
   }
+
 
   default = {}
 }
