@@ -345,6 +345,7 @@ variable "images"{
 variable "sharetypes" {
   description = <<-EOT
     Mapping of sharetype definitions. Key is sharetype name. Values are mappings with keys/values:
+      project_name: Optional string, if defined will name the sharetype the openstack project ID
       description: Optional string
       is_public: Optional bool, default true
       extra_specs: Required map
@@ -355,8 +356,9 @@ variable "sharetypes" {
   EOT
   type = map(
     object({
-      description = optional(string)
-      is_public   = optional(bool, true)
+      project_name = optional(string)
+      description  = optional(string)
+      is_public    = optional(bool, true)
 
       extra_specs = map(any)
     })
