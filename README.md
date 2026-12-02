@@ -20,7 +20,7 @@ an OpenTofu configuration including a module block referencing it. E.g.:
 module "openstack" {
 
   # The version here should be changed to the current release:
-  source = "github.com/stackhpc/tofu-openstack-config?ref=main"
+  source = "github.com/stackhpc/tofu-openstack-config//modules/openstack?ref=main"
 
   projects = {
     test = {
@@ -49,12 +49,66 @@ The resources defined in your configuration can then be created using:
 tofu apply
 ```
 
-For user guide see [docs/guide.md](docs/guide.md). The `docs/` directory contains
-information and examples for all supported resources.
+Documentation and examples for specific resources is in the `docs/` directory.
 
 For more comprehensive examples see the `examples/` directory. The example
 `arcus` demonstrates how to use variables and the [merge function](https://opentofu.org/docs/language/functions/merge/)
 to minimise repeated configuration.
+
+For large amounts of config, it is possibile to separate your resources for easy readibility in `main.tf` as follows:
+
+```console
+module "openstack" {
+  source = "github.com/stackhpc/tofu-openstack-config//modules/openstack?ref=main"
+
+  projects = local.project-config
+  networks = local.network-config
+  ...
+
+}
+```
+
+The config for each resource can then be written into separate files, suggested
+format is `<resource>-config.tf`, for example:
+
+- project-config.tf
+- network-config.tf
+- router-config.tf
+
+For information on how local values work, see this [opentofu.org website](https://opentofu.org/docs/language/values/locals/).
+
+### Installing the custom OpenStack provider
+
+The sharetype and sharetype access resources are not yet in an official release of the OpenStack provider, so for now you need to build the StackHPC fork locally and point OpenTofu at it with a development override.
+
+- Clone and build the fork. This needs Go installed. `make build` puts the `terraform-provider-openstack` binary in the repository directory.
+
+   ```bash
+   git clone https://github.com/stackhpc/terraform-provider-openstack.git ~/terraform-provider-openstack
+   cd ~/terraform-provider-openstack
+   make build
+   ```
+
+- Create a `dev.tfrc` file that overrides the provider with your local build. The key must match the `source` used in `required_providers`, and the path is the directory containing the binary, not the binary itself.
+
+   ```hcl
+   provider_installation {
+     dev_overrides {
+       "terraform-provider-openstack/openstack" = "/home/<user>/terraform-provider-openstack"
+     }
+     direct {}
+   }
+   ```
+
+- Tell OpenTofu to use this config file:
+
+   ```bash
+   export TF_CLI_CONFIG_FILE=/path/to/dev.tfrc
+   ```
+
+   This only lasts for the current shell.
+
+When the override is active, `tofu plan` and `tofu apply` show a "Provider development overrides are in effect" warning. If you don't see it, check that `TF_CLI_CONFIG_FILE` is set.
 
 ## Functionality
 
@@ -102,6 +156,8 @@ The "Import?" column refers to support for [importing existing openstack configu
 | Images            | Yes        | No       | Does not support local_file_path for image upload |
 | Image elements    | No         | N/A      | Considered out of scope |
 | Ratings           | No         | N/A      | |
+| Sharetypes        | Yes *      | N/A      | * With custom provider only |
+| Sharetype access  | Yes *      | N/A      | * With custom provider only |
 
 
 ## Current Issues
