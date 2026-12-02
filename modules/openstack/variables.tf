@@ -344,8 +344,9 @@ variable "images"{
 
 variable "sharetypes" {
   description = <<-EOT
-    Mapping of sharetype definitions. Key is sharetype name. Values are mappings with keys/values:
-      project_name: Optional string, if defined will name the sharetype the openstack project ID
+    Mapping of sharetype definitions. Key is sharetype name. Key must be unquie within vast_sharetypes
+    and sharetypes. Values are mappings with keys/values:
+      project_name: Optional string, must be present in var.projects, if defined will name the sharetype the openstack project ID
       description: Optional string
       is_public: Optional bool, default true
       extra_specs: Required map

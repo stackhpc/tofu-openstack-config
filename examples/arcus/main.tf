@@ -38,7 +38,7 @@ variable "flavor_icelake_small" {
 }
 
 module "openstack" {
-  source = "github.com/stackhpc/tofu-openstack-config//modules/main?ref=main"
+  source = "github.com/stackhpc/tofu-openstack-config//modules/openstack?ref=main"
 
   # TODO: domain
   # TODO: add ci/cd - PR tofu fmt, plan/approval (on merge) (don't run external PRs)
