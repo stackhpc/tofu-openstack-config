@@ -1,6 +1,6 @@
 resource "openstack_sharedfilesystem_sharetype_v2" "sharetypes" {
   for_each    = var.sharetypes
-  name        = each.value.project_name != null ? openstack_identity_project_v3.project[each.value.project_name].id : each.key
+  name        = each.value.name != null ? each.value.name : each.key
   description = each.value.description
   is_public   = each.value.is_public
   extra_specs = { for k, v in each.value.extra_specs : k => tostring(v) }
