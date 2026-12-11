@@ -32,7 +32,7 @@ resource "vastdata_tenant" "vast_tenant" {
 
 resource "openstack_sharedfilesystem_sharetype_v2" "vast_sharetypes" {
   for_each    = var.vast_sharetypes
-  name        = each.value.project_name != null ? var.projects[each.value.project_name].id : each.key
+  name        = each.value.name != null ? each.value.name : each.key
   description = each.value.description
   is_public   = each.value.is_public
   extra_specs = merge(

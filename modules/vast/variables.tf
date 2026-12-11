@@ -86,7 +86,7 @@ variable "vast_sharetypes" {
   description = <<-EOT
     Mapping of sharetype definitions. Key is sharetype name. Key must be unquie within vast_sharetypes
     and sharetypes. Values are mappings with keys/values:
-      project_name: Optional string, must be present in var.projects, if defined will name the sharetype the openstack project ID
+      name: Optional string, if undefined the openstack resource name is the same as the resource key
       description: Optional string
       is_public: Optional bool, default true
       extra_specs: Required map
@@ -97,9 +97,9 @@ variable "vast_sharetypes" {
   EOT
   type = map(
     object({
-      project_name = optional(string)
-      description  = optional(string)
-      is_public    = optional(bool, true)
+      name        = optional(string)
+      description = optional(string)
+      is_public   = optional(bool, true)
 
       extra_specs = map(any)
     })
